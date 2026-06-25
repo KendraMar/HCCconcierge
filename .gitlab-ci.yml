@@ -1,0 +1,23 @@
+# GitLab Pages deployment for HCCconcierge
+# Live at: https://kendramar.gitlab.io/KendraUXDapp/
+
+stages:
+  - build
+  - deploy
+
+pages:
+  stage: deploy
+  image: node:18
+  script:
+    - cd HCCconcierge
+    - npm ci
+    - npm run build
+    - mv dist ../public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  ASSET_PATH: "/KendraUXDapp/"
