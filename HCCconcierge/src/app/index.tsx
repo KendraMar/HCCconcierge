@@ -7,7 +7,7 @@ import { HelpPanelProvider } from '@app/Help/HelpPanelProvider';
 import '@app/app.css';
 
 const App: React.FunctionComponent = () => (
-  <Router basename={process.env.NODE_ENV === 'production' ? '/HCC-cursor-seed' : ''}>
+  <Router basename={process.env.ASSET_PATH ? process.env.ASSET_PATH.replace(/\/$/, '') : (process.env.NODE_ENV === 'production' ? '/HCC-cursor-seed' : '')}>
     <HelpPanelProvider>
       <AppLayout>
         <AppRoutes />

@@ -3,7 +3,7 @@
   "version": "0.0.2",
   "description": "An open source build scaffolding utility for web apps.",
   "repository": "https://github.com/patternfly/patternfly-react-seed.git",
-  "homepage": "https://kendramar.github.io/HCCconcierge",
+  "homepage": "https://kendramar.gitlab.io/KendraUXDapp",
   "license": "MIT",
   "private": true,
   "scripts": {

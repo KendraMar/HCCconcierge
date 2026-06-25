@@ -105,6 +105,9 @@ export default (env) => {
     plugins: [
       new HtmlWebpackPlugin({
         template: path.resolve('./src', 'index.html'),
+        templateParameters: {
+          basePath: ASSET_PATH.endsWith('/') ? ASSET_PATH : `${ASSET_PATH}/`,
+        },
       }),
       new Dotenv({
         systemvars: true,
