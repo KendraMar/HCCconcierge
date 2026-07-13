@@ -307,7 +307,7 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
                     setIsCustomViewsDropdownOpen(newState);
                   }}
                 >
-                  My custom views
+                  Saved custom views
                   <ChevronDownIcon style={{ fontSize: '10px' }} />
                 </button>
               </div>
@@ -349,7 +349,7 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
             e.currentTarget.style.backgroundColor = 'white';
           }}
         >
-          My RHEL and OpenShift clusters
+          RHEL systems and OpenShift clusters
         </div>
       </div>
     )}

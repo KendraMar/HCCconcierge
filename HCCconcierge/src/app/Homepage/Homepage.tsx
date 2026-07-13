@@ -74,10 +74,6 @@ const Homepage: React.FunctionComponent = () => {
 
   // Check if user has a custom view (from URL params or localStorage)
   React.useEffect(() => {
-    // For testing: clear localStorage to reset custom view status
-    // Uncomment the line below to reset the custom view status
-    localStorage.removeItem('hasCustomView');
-    
     const urlParams = new URLSearchParams(window.location.search);
     const hasCustomViewParam = urlParams.get('hasCustomView') === 'true';
     const hasCustomViewStored = localStorage.getItem('hasCustomView') === 'true';
@@ -88,6 +84,7 @@ const Homepage: React.FunctionComponent = () => {
     if (hasCustomViewParam) {
       console.log('Setting hasCustomView to true from URL param');
       setHasCustomView(true);
+      localStorage.setItem('hasCustomView', 'true');
       // Clean up URL param
       const newUrl = window.location.pathname;
       window.history.replaceState({}, '', newUrl);

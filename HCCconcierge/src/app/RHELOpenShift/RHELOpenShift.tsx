@@ -146,7 +146,7 @@ const RHELOpenShift: React.FunctionComponent = () => {
               isInline 
               onClick={() => {
                 setShowToast(false);
-                navigate('/?hasCustomView=true');
+                navigate('/dashboard?hasCustomView=true');
               }}
               style={{ padding: 0, fontSize: 'inherit', textDecoration: 'underline' }}
             >
@@ -246,6 +246,12 @@ const RHELOpenShift: React.FunctionComponent = () => {
           transition: none !important;
         }
       `}</style>
+
+      <PageSection hasBodyWrapper={false} style={{ paddingBottom: 0 }}>
+        <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: 0, maxWidth: '90ch' }}>
+          Comment: HCC generated this page on the fly. It doesn&apos;t exist as a standing URL on HCC. You can save this page by clicking the button &quot;Save this custom view&quot; and then accessing it later in the prompt input field on the dashboard.
+        </p>
+      </PageSection>
       
       <PageSection hasBodyWrapper={false}>
         <Flex alignItems={{ default: 'alignItemsCenter' }} spaceItems={{ default: 'spaceItemsSm' }}>
