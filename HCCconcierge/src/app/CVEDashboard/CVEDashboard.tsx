@@ -134,6 +134,16 @@ const CVEDashboard: React.FunctionComponent = () => {
       </PageSection>
 
       <PageSection hasBodyWrapper={false}>
+        <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: 0, maxWidth: '90ch' }}>
+          Comment: this page exists in HCC today. When the user clicked the prompt button on the dashboard, the page appeared already filtered for CVEs with status critical only.{' '}
+          <span aria-hidden="true" style={{ color: 'inherit' }}>&lt;---</span>{' '}
+          <Link to="/intro" style={{ color: '#0066cc', fontWeight: 'normal' }}>
+            Back to prototype intro page
+          </Link>
+        </p>
+      </PageSection>
+
+      <PageSection hasBodyWrapper={false}>
         <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsLg' }}>
           {/* Page Title */}
           <FlexItem>

@@ -4,6 +4,11 @@ import {
   Card,
   CardBody,
   Content,
+  DrawerActions,
+  DrawerCloseButton,
+  DrawerContentBody,
+  DrawerHead,
+  DrawerPanelContent,
   Flex,
   FlexItem,
   TextInput,
@@ -12,7 +17,6 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { 
   CheckIcon, 
-  TimesIcon,
   PaperPlaneIcon
 } from '@patternfly/react-icons';
 
@@ -25,22 +29,63 @@ interface SetupGuideProps {
 const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose, showCloudHelpByDefault = false }) => {
   const [searchValue, setSearchValue] = React.useState('');
   const [showCloudHelp, setShowCloudHelp] = React.useState(showCloudHelpByDefault);
-  const [isVisible, setIsVisible] = React.useState(false);
+  const [isTyping, setIsTyping] = React.useState(false);
+  const [hasTyped, setHasTyped] = React.useState(false);
+  const [sendButtonActive, setSendButtonActive] = React.useState(false);
+  const [hasClickedIntegrations, setHasClickedIntegrations] = React.useState(false);
   const navigate = useNavigate();
 
-  // Debug logging
+  // Reset state when panel closes
   React.useEffect(() => {
-    console.log('SetupGuide: Component mounted/updated', { isOpen, onClose: typeof onClose });
-  }, [isOpen, onClose]);
-
-  // Handle slide-in animation when panel opens
-  React.useEffect(() => {
-    if (isOpen) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
+    if (!isOpen) {
+      setHasTyped(false);
+      setIsTyping(false);
+      setSendButtonActive(false);
+      setSearchValue('');
+      setShowCloudHelp(false);
+      setHasClickedIntegrations(false);
     }
   }, [isOpen]);
+
+  // Typewriter effect: type "Connect to public clouds" after panel opens,
+  // then highlight the send button, then auto-show the cloud help content
+  React.useEffect(() => {
+    if (!isOpen || hasTyped) return;
+
+    const phrase = 'Connect to public clouds';
+    let charIndex = 0;
+    let cancelled = false;
+
+    const startDelay = setTimeout(() => {
+      if (cancelled) return;
+      setIsTyping(true);
+
+      const typeInterval = setInterval(() => {
+        if (cancelled) { clearInterval(typeInterval); return; }
+        charIndex++;
+        setSearchValue(phrase.slice(0, charIndex));
+        if (charIndex >= phrase.length) {
+          clearInterval(typeInterval);
+          setIsTyping(false);
+          setHasTyped(true);
+          setSendButtonActive(true);
+
+          setTimeout(() => {
+            if (!cancelled) {
+              setShowCloudHelp(true);
+              setSendButtonActive(false);
+              setSearchValue('');
+            }
+          }, 600);
+        }
+      }, 70);
+    }, 800);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(startDelay);
+    };
+  }, [isOpen, hasTyped]);
 
   const setupSteps = [
     {
@@ -85,8 +130,11 @@ const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose,
   const totalSteps = setupSteps.length;
 
   const handleInputChange = (value: string) => {
+    if (isTyping) {
+      setIsTyping(false);
+      setHasTyped(true);
+    }
     setSearchValue(value);
-    // Don't show help text automatically - only when paper plane is clicked
   };
 
   const handlePaperPlaneClick = () => {
@@ -99,180 +147,168 @@ const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose,
     } else {
       setShowCloudHelp(false);
     }
+    setSearchValue('');
+    setSendButtonActive(false);
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div style={{
-      position: 'fixed',
-      top: '76px', // Account for masthead height
-      right: isVisible ? 0 : '-400px', // Slide in from right
-      width: '400px',
-      height: 'calc(100vh - 76px)', // Adjust height to account for masthead
-      zIndex: 1000,
-      display: 'flex',
-      flexDirection: 'column',
-      padding: '24px',
-      transition: 'right 0.3s ease-in-out' // Smooth slide animation
-    }}>
-      {/* Title outside the card */}
-      <div style={{ marginBottom: '16px' }}>
+    <DrawerPanelContent defaultSize="400px">
+      <DrawerHead>
         <Title headingLevel="h2" size="xl" style={{ fontWeight: 'bold', color: '#151515' }}>
           {completedSteps} of {totalSteps} HCC setup tasks complete
         </Title>
-      </div>
-
-      {/* Close button */}
-      <div style={{ position: 'absolute', top: '24px', right: '24px' }}>
-        <Button 
-          variant="plain" 
-          aria-label="Close" 
-          onClick={() => {
-            console.log('SetupGuide: Close button clicked');
-            onClose();
-          }}
-          style={{ 
-            zIndex: 1001,
-            pointerEvents: 'auto',
-            cursor: 'pointer'
-          }}
-        >
-          <TimesIcon />
-        </Button>
-      </div>
-
-      {/* Setup Steps Card */}
-      <Card style={{
-        border: '1px solid #d2d2d2',
-        borderRadius: '8px',
-        backgroundColor: 'white'
-      }}>
-        <CardBody style={{ padding: '16px' }}>
-          <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsMd' }}>
-            {setupSteps.map((step, index) => (
-              <FlexItem key={step.id}>
-                <Flex alignItems={{ default: 'alignItemsCenter' }} spaceItems={{ default: 'spaceItemsMd' }}>
-                  <FlexItem>
-                    {step.completed ? (
-                      <div style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '50%',
-                        backgroundColor: '#0066cc',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
+        <DrawerActions>
+          <DrawerCloseButton onClick={onClose} />
+        </DrawerActions>
+      </DrawerHead>
+      <DrawerContentBody style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        {/* Setup Steps Card */}
+        <Card style={{
+          border: '1px solid #d2d2d2',
+          borderRadius: '8px',
+          backgroundColor: 'white'
+        }}>
+          <CardBody style={{ padding: '16px' }}>
+            <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsMd' }}>
+              {setupSteps.map((step) => (
+                <FlexItem key={step.id}>
+                  <Flex alignItems={{ default: 'alignItemsCenter' }} spaceItems={{ default: 'spaceItemsMd' }}>
+                    <FlexItem>
+                      {step.completed ? (
+                        <div style={{
+                          width: '20px',
+                          height: '20px',
+                          borderRadius: '50%',
+                          backgroundColor: '#0066cc',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0
+                        }}>
+                          <CheckIcon style={{ color: 'white', fontSize: '12px' }} />
+                        </div>
+                      ) : (
+                        <div style={{
+                          width: '20px',
+                          height: '20px',
+                          borderRadius: '50%',
+                          border: '2px dashed #d2d2d2',
+                          backgroundColor: 'transparent',
+                          flexShrink: 0
+                        }} />
+                      )}
+                    </FlexItem>
+                    <FlexItem flex={{ default: 'flex_1' }}>
+                      <Content style={{ 
+                        color: '#151515',
+                        fontSize: '14px'
                       }}>
-                        <CheckIcon style={{ color: 'white', fontSize: '12px' }} />
-                      </div>
-                    ) : (
-                      <div style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '50%',
-                        border: '2px dashed #d2d2d2',
-                        backgroundColor: 'transparent',
-                        flexShrink: 0
-                      }} />
-                    )}
-                  </FlexItem>
-                  <FlexItem flex={{ default: 'flex_1' }}>
-                    <Content style={{ 
-                      color: '#151515',
-                      fontSize: '14px'
-                    }}>
-                      {step.title}
-                    </Content>
-                  </FlexItem>
-                </Flex>
-              </FlexItem>
-            ))}
-          </Flex>
-        </CardBody>
-      </Card>
-
-      {/* Help Text */}
-      {showCloudHelp && (
-        <Card style={{ marginTop: '16px', border: '1px solid #d2d2d2', borderRadius: '8px' }}>
-          <CardBody>
-            <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsSm' }}>
-              <FlexItem>
-                <Title headingLevel="h4" size="md" style={{ color: '#000', marginBottom: '8px' }}>
-                  Connect to public clouds
-                </Title>
-              </FlexItem>
-              <FlexItem>
-                <Content style={{ fontSize: '14px', color: '#000' }}>
-                  1. Navigate to the{' '}
-                  <Button 
-                    variant="link" 
-                    isInline 
-                    style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
-                    onClick={() => navigate('/integrations')}
-                  >
-                    Integrations page
-                  </Button>{' '}
-                  and configure XYZ.
-                </Content>
-              </FlexItem>
-              <FlexItem>
-                <Content style={{ fontSize: '14px', color: '#000' }}>
-                  2. Click Add integrations and configure your cloud provider
-                </Content>
-              </FlexItem>
-              <FlexItem>
-                <Content style={{ fontSize: '14px', color: '#000' }}>
-                  3. do this other thing
-                </Content>
-              </FlexItem>
+                        {step.title}
+                      </Content>
+                    </FlexItem>
+                  </Flex>
+                </FlexItem>
+              ))}
             </Flex>
           </CardBody>
         </Card>
-      )}
 
-      {/* AI Assistant Section */}
-      <div style={{ marginTop: 'auto', paddingTop: '24px', borderTop: '1px solid #eee' }}>
-        <div style={{ position: 'relative' }}>
-          <TextInput
-            type="text"
-            placeholder="which set up task do you help with?"
-            value={searchValue}
-            onChange={(_, value) => handleInputChange(value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter') {
-                handlePaperPlaneClick();
-              }
-            }}
-            style={{ 
-              paddingRight: '50px',
-              height: '48px',
-              fontSize: '16px'
-            }}
-          />
-          <button
-            style={{
-              position: 'absolute',
-              right: '12px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '8px',
-              borderRadius: '4px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            onClick={handlePaperPlaneClick}
-          >
-            <PaperPlaneIcon style={{ color: '#0066cc', fontSize: '20px' }} />
-          </button>
+        {/* Help Text */}
+        {showCloudHelp && (
+          <Card style={{ marginTop: '16px', border: '1px solid #d2d2d2', borderRadius: '8px' }}>
+            <CardBody>
+              <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsSm' }}>
+                <FlexItem>
+                  <Title headingLevel="h4" size="md" style={{ color: '#000', marginBottom: '8px' }}>
+                    Connect to public clouds
+                  </Title>
+                </FlexItem>
+                <FlexItem>
+                  <Content style={{ fontSize: '14px', color: '#000' }}>
+                    1. Navigate to the{' '}
+                    <Button 
+                      variant="link" 
+                      isInline 
+                      style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
+                      onClick={() => {
+                        setHasClickedIntegrations(true);
+                        navigate('/integrations');
+                      }}
+                    >
+                      Integrations page
+                    </Button>{' '}
+                    and click Add integrations.
+                  </Content>
+                </FlexItem>
+                {hasClickedIntegrations && (
+                  <FlexItem>
+                    <Content style={{ fontSize: '14px', color: '#000' }}>
+                      2. Navigate to{' '}
+                      <Button
+                        variant="link"
+                        isInline
+                        style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
+                        onClick={() => navigate('/notifications')}
+                      >
+                        Notification Preferences
+                      </Button>
+                      .
+                    </Content>
+                  </FlexItem>
+                )}
+                <FlexItem>
+                  <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: '8px 0 0', fontSize: '14px' }}>
+                    Comment: HCC is smart enough to know when a user has completed a step? Or does it just show the outline of the main flow to complete the entire task?
+                  </p>
+                </FlexItem>
+              </Flex>
+            </CardBody>
+          </Card>
+        )}
+
+        {/* AI Assistant Section — pinned to bottom */}
+        <div style={{ marginTop: 'auto', paddingTop: '24px', borderTop: '1px solid #eee' }}>
+          <div style={{ position: 'relative' }}>
+            <TextInput
+              type="text"
+              placeholder=""
+              value={searchValue}
+              onChange={(_, value) => handleInputChange(value)}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handlePaperPlaneClick();
+                }
+              }}
+              style={{ 
+                paddingRight: '50px',
+                height: '48px',
+                fontSize: '16px'
+              }}
+            />
+            <button
+              style={{
+                position: 'absolute',
+                right: '12px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: sendButtonActive ? '#0066cc' : 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px',
+                borderRadius: sendButtonActive ? '50%' : '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'background 0.3s ease, border-radius 0.3s ease'
+              }}
+              onClick={handlePaperPlaneClick}
+            >
+              <PaperPlaneIcon style={{ color: sendButtonActive ? '#fff' : '#0066cc', fontSize: '20px', transition: 'color 0.3s ease' }} />
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </DrawerContentBody>
+    </DrawerPanelContent>
   );
 };
 

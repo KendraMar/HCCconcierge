@@ -1,96 +1,77 @@
 import * as React from 'react';
 import {
+  Breadcrumb,
+  BreadcrumbItem,
   Button,
-  Card,
-  CardBody,
   Content,
   Flex,
   FlexItem,
-  TextInput,
-  Title,
-  Badge,
+  Label,
+  PageSection,
+  Pagination,
+  SearchInput,
   Tabs,
   Tab,
-  TabContent,
-  TabTitleText
+  TabTitleText,
+  Title,
+  Toolbar,
+  ToolbarContent,
+  ToolbarItem,
+  ToolbarGroup
 } from '@patternfly/react-core';
+import {
+  Table,
+  Thead,
+  Tr,
+  Th,
+  Tbody,
+  Td
+} from '@patternfly/react-table';
 import { 
   ExternalLinkAltIcon,
-  SearchIcon,
-  PlusIcon,
-  ExpandArrowsAltIcon,
   ChevronRightIcon,
   ChevronDownIcon,
-  ChevronUpIcon,
-  EllipsisVIcon
+  EllipsisVIcon,
+  FilterIcon,
+  StarIcon
 } from '@patternfly/react-icons';
-import { SetupGuide } from '@app/SetupGuide/SetupGuide';
+import { Link } from 'react-router-dom';
 
 const Integrations: React.FunctionComponent = () => {
-  const [activeTab, setActiveTab] = React.useState('cloud');
+  const [activeTab, setActiveTab] = React.useState<string | number>('cloud');
   const [searchValue, setSearchValue] = React.useState('');
   const [expandedSection, setExpandedSection] = React.useState(false);
-  const [showSetupGuide, setShowSetupGuide] = React.useState(true);
 
   const integrations = [
-    {
-      name: 'my-test',
-      type: 'Amazon Web Services',
-      connectedApps: ['Cost Management'],
-      dateAdded: '13 days ago',
-      status: 'Available'
-    },
-    {
-      name: 'gm-aws',
-      type: 'Amazon Web Services',
-      connectedApps: ['Cost Management', 'RHEL management'],
-      dateAdded: '14 days ago',
-      status: 'Partially available'
-    },
-    {
-      name: 'cost-mgmt-kflux-prd-rh03',
-      type: 'Amazon Web Services',
-      connectedApps: ['Cost Management'],
-      dateAdded: '4 months ago',
-      status: 'Available'
-    },
-    {
-      name: 'sadcsdfc',
-      type: 'Microsoft Azure',
-      connectedApps: ['Cost Management'],
-      dateAdded: '4 months ago',
-      status: 'Unavailable'
-    },
-    {
-      name: 'jjohanss-tf',
-      type: 'Google Cloud',
-      connectedApps: ['Cost Management'],
-      dateAdded: '5 months ago',
-      status: 'Unavailable'
-    },
-    {
-      name: 'test-shubh-gcp',
-      type: 'Google Cloud',
-      connectedApps: ['Cost Management', 'RHEL management'],
-      dateAdded: '6 months ago',
-      status: 'In progress'
-    }
+    { name: 'mio_aws', type: 'Amazon Web Services', connectedApps: ['Cost Management', 'RHEL management'], dateAdded: '4 months ago', status: 'Unavailable' },
+    { name: 'test-6feb', type: 'Amazon Web Services', connectedApps: ['RHEL management'], dateAdded: '5 months ago', status: 'Unavailable' },
+    { name: 'cost-mgmt-kflux-rhel-p01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '7 months ago', status: 'Available' },
+    { name: 'cost-mgmt-kflux-osp-p01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '7 months ago', status: 'Available' },
+    { name: 'cost-mgmt-kflux-mpc', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '8 months ago', status: 'Available' },
+    { name: 'cost-mgmt-kflux-prd-rh03', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-kflux-ocp-p01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-prod-p02', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-kflux-prd-rh02', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-prc-rh01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-stage-p01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-stg-rh01', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-stg-rh02', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
+    { name: 'cost-mgmt-stone-stg-rh03', type: 'Amazon Web Services', connectedApps: ['Cost Management'], dateAdded: '1 year ago', status: 'Available' },
   ];
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): 'green' | 'orange' | 'red' | 'grey' => {
     switch (status) {
       case 'Available': return 'green';
       case 'Partially available': return 'orange';
       case 'Unavailable': return 'red';
-      case 'In progress': return 'gray';
-      default: return 'gray';
+      default: return 'grey';
     }
   };
 
-  const getAppBadgeColor = (app: string) => {
+  const getAppColor = (app: string): 'green' | 'purple' | 'blue' => {
     switch (app) {
       case 'Cost Management': return 'green';
-      case 'RHEL management': return 'pink';
+      case 'RHEL management': return 'purple';
       default: return 'blue';
     }
   };
@@ -101,274 +82,169 @@ const Integrations: React.FunctionComponent = () => {
   );
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', marginRight: showSetupGuide ? '424px' : '0' }}>
+    <React.Fragment>
+      {/* Breadcrumb */}
+      <PageSection variant="default" padding={{ default: 'padding' }} style={{ paddingBottom: 0 }}>
+        <Breadcrumb>
+          <BreadcrumbItem to="#">Settings</BreadcrumbItem>
+          <BreadcrumbItem isActive>Integrations</BreadcrumbItem>
+        </Breadcrumb>
+      </PageSection>
+
+      <PageSection variant="default" padding={{ default: 'padding' }} style={{ paddingTop: '8px', paddingBottom: 0 }}>
+        <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: 0, maxWidth: '90ch' }}>
+          Comment: this page exists in HCC today. When the user clicked the navigation link in the steps in the panel, it navigated her to the existing integrations page.
+        </p>
+        <p style={{ margin: '0.5rem 0 0' }}>
+          <span aria-hidden="true">&lt;---</span>{' '}
+          <Link to="/intro" style={{ color: '#0066cc' }}>
+            Back to prototype intro page
+          </Link>
+        </p>
+      </PageSection>
+
       {/* Header */}
-      <Flex direction={{ default: 'column' }} spaceItems={{ default: 'spaceItemsLg' }}>
-        <FlexItem>
-          <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }} alignItems={{ default: 'alignItemsCenter' }}>
-            <FlexItem>
-              <Flex alignItems={{ default: 'alignItemsCenter' }} spaceItems={{ default: 'spaceItemsSm' }}>
-                <FlexItem>
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    backgroundColor: '#0066cc',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <div style={{
-                      width: '16px',
-                      height: '16px',
-                      backgroundColor: 'white',
-                      borderRadius: '4px',
-                      position: 'relative'
-                    }}>
-                      <div style={{
-                        position: 'absolute',
-                        top: '2px',
-                        left: '2px',
-                        right: '2px',
-                        bottom: '2px',
-                        border: '1px solid #0066cc',
-                        borderRadius: '2px'
-                      }} />
-                      <div style={{
-                        position: 'absolute',
-                        top: '4px',
-                        left: '4px',
-                        right: '4px',
-                        bottom: '4px',
-                        backgroundColor: '#0066cc',
-                        borderRadius: '1px'
-                      }} />
-                    </div>
-                  </div>
-                </FlexItem>
-                <FlexItem>
-                  <Title headingLevel="h1" size="2xl">Integrations</Title>
-                </FlexItem>
-              </Flex>
-            </FlexItem>
-            <FlexItem>
-              <Flex spaceItems={{ default: 'spaceItemsSm' }}>
-                <FlexItem>
-                  <Button variant="secondary">
-                    <PlusIcon /> Create Integration
-                  </Button>
-                </FlexItem>
-                <FlexItem>
-                  <Button variant="plain" aria-label="Star">
-                    <span style={{ fontSize: '18px' }}>★</span>
-                  </Button>
-                </FlexItem>
-                <FlexItem>
-                  <Button variant="plain" aria-label="More actions">
-                    <EllipsisVIcon />
-                  </Button>
-                </FlexItem>
-              </Flex>
-            </FlexItem>
-          </Flex>
-        </FlexItem>
+      <PageSection variant="default" padding={{ default: 'padding' }}>
+        <Flex
+          direction={{ default: 'column', md: 'row' }}
+          justifyContent={{ default: 'justifyContentSpaceBetween' }}
+          alignItems={{ md: 'alignItemsCenter' }}
+          spaceItems={{ default: 'spaceItemsMd' }}
+        >
+          <FlexItem>
+            <Title headingLevel="h1" size="2xl">Integrations</Title>
+          </FlexItem>
+          <FlexItem>
+            <Flex spaceItems={{ default: 'spaceItemsSm' }}>
+              <FlexItem>
+                <Button variant="primary">Create Integration</Button>
+              </FlexItem>
+              <FlexItem>
+                <Button variant="plain" aria-label="Favorite">
+                  <StarIcon />
+                </Button>
+              </FlexItem>
+              <FlexItem>
+                <Button variant="plain" aria-label="More actions">
+                  <EllipsisVIcon />
+                </Button>
+              </FlexItem>
+            </Flex>
+          </FlexItem>
+        </Flex>
 
-        {/* Description */}
-        <FlexItem>
-          <Content style={{ fontSize: '16px', lineHeight: '1.5', color: '#666' }}>
-            Integrating third-party applications expands the scope of notifications beyond emails and messages, so that you can view and manage Hybrid Cloud Console events from your preferred platform dashboard. Cloud integrations connect your cloud provider accounts with the Hybrid Cloud Console to collect data, so you can use console services with your cloud providers.
-          </Content>
-        </FlexItem>
+        <Content component="p" style={{ marginTop: '16px', maxWidth: '800px' }}>
+          Integrating third-party applications expands the scope of notifications beyond emails and messages, so that you can view and manage Hybrid Cloud Console events from your preferred platform dashboard. Cloud integrations connect your cloud provider accounts with the Hybrid Cloud Console to collect data, so you can use console services with your cloud providers.
+        </Content>
 
-        {/* Learn more link */}
-        <FlexItem>
+        <div style={{ marginTop: '8px' }}>
           <Button variant="link" isInline icon={<ExternalLinkAltIcon />} iconPosition="end">
             Learn more
           </Button>
-        </FlexItem>
+        </div>
+      </PageSection>
 
-        {/* Tabs */}
-        <FlexItem>
-          <Tabs activeKey={activeTab} onSelect={(_, tabIndex) => setActiveTab(tabIndex as string)}>
-            <Tab eventKey="overview" title={<TabTitleText>Overview</TabTitleText>} />
-            <Tab eventKey="cloud" title={<TabTitleText>Cloud</TabTitleText>} />
-            <Tab eventKey="redhat" title={<TabTitleText>Red Hat</TabTitleText>} />
-          </Tabs>
-        </FlexItem>
+      {/* Tabs + Content */}
+      <PageSection variant="default" padding={{ default: 'padding' }} style={{ paddingTop: 0 }}>
+        <Tabs activeKey={activeTab} onSelect={(_, tabIndex) => setActiveTab(tabIndex)}>
+          <Tab eventKey="overview" title={<TabTitleText>Overview</TabTitleText>} />
+          <Tab eventKey="cloud" title={<TabTitleText>Cloud</TabTitleText>} />
+          <Tab eventKey="redhat" title={<TabTitleText>Red Hat</TabTitleText>} />
+        </Tabs>
 
-        {/* Tab Content */}
-        <FlexItem>
-          <TabContent eventKey={activeTab} id={`${activeTab}-content`}>
-            {/* Expandable Section */}
-            <FlexItem style={{ marginBottom: '24px' }}>
-              <Button
-                variant="link"
-                isInline
-                onClick={() => setExpandedSection(!expandedSection)}
-                icon={expandedSection ? <ChevronDownIcon /> : <ChevronRightIcon />}
-                iconPosition="start"
-                style={{ padding: 0, fontSize: '16px' }}
-              >
-                I connected to cloud. Now what?
-              </Button>
-            </FlexItem>
+        {/* Expandable hint */}
+        <div style={{ marginTop: '16px', marginBottom: '16px' }}>
+          <Button
+            variant="link"
+            isInline
+            onClick={() => setExpandedSection(!expandedSection)}
+            icon={expandedSection ? <ChevronDownIcon /> : <ChevronRightIcon />}
+            iconPosition="start"
+          >
+            I connected to cloud. Now what?
+          </Button>
+        </div>
 
-            {/* Filter and Action Bar */}
-            <FlexItem style={{ marginBottom: '16px' }}>
-              <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }} alignItems={{ default: 'alignItemsCenter' }}>
-                <FlexItem>
-                  <Flex spaceItems={{ default: 'spaceItemsMd' }} alignItems={{ default: 'alignItemsCenter' }}>
-                    <FlexItem>
-                      <Button variant="plain" style={{ padding: '8px 12px', border: '1px solid #ccc' }}>
-                        Name <ChevronDownIcon />
-                      </Button>
-                    </FlexItem>
-                    <FlexItem>
-                      <div style={{ position: 'relative' }}>
-                        <TextInput
-                          type="text"
-                          placeholder="Filter by Name"
-                          value={searchValue}
-                          onChange={(_, value) => setSearchValue(value)}
-                          style={{ paddingRight: '40px', width: '200px' }}
-                        />
-                        <SearchIcon style={{
-                          position: 'absolute',
-                          right: '12px',
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          color: '#666'
-                        }} />
-                      </div>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="secondary">Add integration</Button>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="plain" aria-label="Expand">
-                        <ExpandArrowsAltIcon />
-                      </Button>
-                    </FlexItem>
+        {/* Toolbar */}
+        <Toolbar>
+          <ToolbarContent>
+            <ToolbarGroup>
+              <ToolbarItem>
+                <Button variant="control">
+                  <FilterIcon /> Name
+                </Button>
+              </ToolbarItem>
+              <ToolbarItem>
+                <SearchInput
+                  placeholder="Filter by Name"
+                  value={searchValue}
+                  onChange={(_, value) => setSearchValue(value)}
+                  onClear={() => setSearchValue('')}
+                  style={{ maxWidth: '240px' }}
+                />
+              </ToolbarItem>
+              <ToolbarItem>
+                <Button variant="secondary">Add integration</Button>
+              </ToolbarItem>
+            </ToolbarGroup>
+            <ToolbarItem variant="pagination" align={{ default: 'alignEnd' }}>
+              <Pagination
+                itemCount={filteredIntegrations.length}
+                perPage={filteredIntegrations.length}
+                page={1}
+                isCompact
+              />
+            </ToolbarItem>
+          </ToolbarContent>
+        </Toolbar>
+
+        {/* Table */}
+        <Table aria-label="Integrations table" variant="compact">
+          <Thead>
+            <Tr>
+              <Th width={20}>Name</Th>
+              <Th width={20}>Type</Th>
+              <Th width={25}>Connected applications</Th>
+              <Th width={15}>Date added</Th>
+              <Th width={15}>Status</Th>
+              <Th width={10} />
+            </Tr>
+          </Thead>
+          <Tbody>
+            {filteredIntegrations.map((integration, index) => (
+              <Tr key={index}>
+                <Td dataLabel="Name">
+                  <Button variant="link" isInline style={{ padding: 0 }}>
+                    {integration.name}
+                  </Button>
+                </Td>
+                <Td dataLabel="Type">{integration.type}</Td>
+                <Td dataLabel="Connected applications">
+                  <Flex spaceItems={{ default: 'spaceItemsXs' }} flexWrap={{ default: 'wrap' }}>
+                    {integration.connectedApps.map((app, appIndex) => (
+                      <FlexItem key={appIndex}>
+                        <Label color={getAppColor(app)} isCompact>{app}</Label>
+                      </FlexItem>
+                    ))}
                   </Flex>
-                </FlexItem>
-                <FlexItem>
-                  <Flex spaceItems={{ default: 'spaceItemsSm' }} alignItems={{ default: 'alignItemsCenter' }}>
-                    <FlexItem>
-                      <Content style={{ fontSize: '14px', color: '#666' }}>
-                        1-{filteredIntegrations.length} of {filteredIntegrations.length}
-                      </Content>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="plain" size="sm">««</Button>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="plain" size="sm">‹</Button>
-                    </FlexItem>
-                    <FlexItem>
-                      <TextInput
-                        type="text"
-                        value="1"
-                        style={{ width: '40px', textAlign: 'center' }}
-                        readOnly
-                      />
-                    </FlexItem>
-                    <FlexItem>
-                      <Content style={{ fontSize: '14px', color: '#666' }}>of 1</Content>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="plain" size="sm">›</Button>
-                    </FlexItem>
-                    <FlexItem>
-                      <Button variant="plain" size="sm">»»</Button>
-                    </FlexItem>
-                  </Flex>
-                </FlexItem>
-              </Flex>
-            </FlexItem>
-
-            {/* Integrations Table */}
-            <FlexItem>
-              <Card>
-                <CardBody style={{ padding: 0 }}>
-                  {/* Table Header */}
-                  <div style={{
-                    display: 'flex',
-                    padding: '12px 16px',
-                    backgroundColor: '#f5f5f5',
-                    borderBottom: '1px solid #ddd',
-                    fontWeight: 'bold',
-                    fontSize: '14px'
-                  }}>
-                    <div style={{ flex: '2', display: 'flex', alignItems: 'center' }}>
-                      Name <ChevronUpIcon style={{ marginLeft: '4px', fontSize: '12px' }} />
-                    </div>
-                    <div style={{ flex: '2', display: 'flex', alignItems: 'center' }}>
-                      Type <ChevronUpIcon style={{ marginLeft: '4px', fontSize: '12px' }} />
-                    </div>
-                    <div style={{ flex: '2' }}>Connected applications</div>
-                    <div style={{ flex: '1.5', display: 'flex', alignItems: 'center' }}>
-                      Date added <ChevronDownIcon style={{ marginLeft: '4px', fontSize: '12px' }} />
-                    </div>
-                    <div style={{ flex: '1' }}>Status</div>
-                    <div style={{ flex: '0.5' }}></div>
-                  </div>
-
-                  {/* Table Rows */}
-                  {filteredIntegrations.map((integration, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        display: 'flex',
-                        padding: '12px 16px',
-                        borderBottom: '1px solid #eee',
-                        alignItems: 'center',
-                        fontSize: '14px'
-                      }}
-                    >
-                      <div style={{ flex: '2' }}>
-                        <Button variant="link" isInline style={{ padding: 0, fontSize: '14px' }}>
-                          {integration.name}
-                        </Button>
-                      </div>
-                      <div style={{ flex: '2' }}>{integration.type}</div>
-                      <div style={{ flex: '2' }}>
-                        <Flex spaceItems={{ default: 'spaceItemsXs' }} wrap="wrap">
-                          {integration.connectedApps.map((app, appIndex) => (
-                            <FlexItem key={appIndex}>
-                              <Badge color={getAppBadgeColor(app)}>
-                                {app}
-                              </Badge>
-                            </FlexItem>
-                          ))}
-                        </Flex>
-                      </div>
-                      <div style={{ flex: '1.5' }}>{integration.dateAdded}</div>
-                      <div style={{ flex: '1' }}>
-                        <Badge color={getStatusColor(integration.status)}>
-                          {integration.status}
-                        </Badge>
-                      </div>
-                      <div style={{ flex: '0.5', textAlign: 'right' }}>
-                        <Button variant="plain" size="sm" aria-label="Actions">
-                          <EllipsisVIcon />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </CardBody>
-              </Card>
-            </FlexItem>
-          </TabContent>
-        </FlexItem>
-      </Flex>
-      
-      {/* Setup Guide Panel */}
-      <SetupGuide 
-        isOpen={showSetupGuide} 
-        onClose={() => setShowSetupGuide(false)}
-        showCloudHelpByDefault={true}
-      />
-    </div>
+                </Td>
+                <Td dataLabel="Date added">{integration.dateAdded}</Td>
+                <Td dataLabel="Status">
+                  <Label color={getStatusColor(integration.status)} isCompact>
+                    {integration.status}
+                  </Label>
+                </Td>
+                <Td dataLabel="" isActionCell>
+                  <Button variant="plain" aria-label="Actions">
+                    <EllipsisVIcon />
+                  </Button>
+                </Td>
+              </Tr>
+            ))}
+          </Tbody>
+        </Table>
+      </PageSection>
+    </React.Fragment>
   );
 };
 

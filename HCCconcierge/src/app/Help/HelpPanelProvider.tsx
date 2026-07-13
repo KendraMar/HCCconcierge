@@ -14,8 +14,8 @@ interface HelpPanelContextType {
 const HelpPanelContext = createContext<HelpPanelContextType | undefined>(undefined);
 
 export const HelpPanelProvider: React.FunctionComponent<React.PropsWithChildren> = ({ children }) => {
-  // Default to open on dashboard/homepage
-  const [isOpen, setIsOpen] = useState(true);
+  // Keep closed by default; open when the user requests help
+  const [isOpen, setIsOpen] = useState(false);
   const [activeTabKey, setActiveTabKeyState] = useState<string | number>(0); // Default to Interact tab
   const [showConversionContent, setShowConversionContentState] = useState(false);
 

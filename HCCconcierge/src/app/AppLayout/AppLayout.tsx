@@ -137,10 +137,6 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
   const { isVisible: isSetupGuideVisible, hideSetupGuide } = useSetupGuide();
   const { isOpen: isHelpPanelOpen, openHelpPanel, closeHelpPanel, toggleHelpPanel } = useHelpPanel();
   
-  // Debug logging for SetupGuide
-  React.useEffect(() => {
-    console.log('AppLayout: SetupGuide state changed', { isSetupGuideVisible, hideSetupGuide: typeof hideSetupGuide });
-  }, [isSetupGuideVisible, hideSetupGuide]);
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [isDrawerExpanded, setIsDrawerExpanded] = React.useState(false);
   const [activeTabKey, setActiveTabKey] = React.useState<string | number>(0);
@@ -169,6 +165,14 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
   // Notification drawer state
   const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = React.useState(false);
   const [isNotificationActionsOpen, setIsNotificationActionsOpen] = React.useState(false);
+
+  // When SetupGuide opens, close other right-side panels
+  React.useEffect(() => {
+    if (isSetupGuideVisible) {
+      setIsDrawerExpanded(false);
+      setIsNotificationDrawerOpen(false);
+    }
+  }, [isSetupGuideVisible]);
 
   // Menu groups data for primary-detail view
   const menuGroupsData: Record<string, MenuItem[]> = {
@@ -338,6 +342,13 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
   
   // Check if we're on a page without navigation (homepage or all services)
   const isPageWithoutNav = location.pathname === '/' || location.pathname === '/intro' || location.pathname === '/all-services' || location.pathname === '/dashboard' || location.pathname === '/dashboard2';
+
+  // Auto-open sidebar when navigating to a page that has nav
+  React.useEffect(() => {
+    if (!isPageWithoutNav) {
+      setSidebarOpen(true);
+    }
+  }, [location.pathname, isPageWithoutNav]);
 
   // Mock search data
   const mockSearchData = [
@@ -1314,28 +1325,22 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
         const settingsNavPages = ['/overview', '/alert-manager', '/data-integration', '/event-log', '/learning-resources'];
         const secondaryNavPages = ['/my-user-access', '/user-access', '/users', '/groups', '/roles', '/workspaces', '/red-hat-access-requests', '/authentication-policy', '/service-accounts', '/learning-resources-iam'];
         const insightsNavPages = ['/rhel-dashboard', '/cve-dashboard', '/rhel-compliance', '/rhel-systems', '/rhelopenshift'];
+        const consoleSettingsNavPages = ['/integrations', '/notifications'];
 
   // Determine which navigation structure to show
   const getNavigationType = () => {
     const currentPath = location.pathname;
     
-    console.log('Current path:', currentPath);
-    console.log('Settings pages:', settingsNavPages);
-    console.log('Insights pages:', insightsNavPages);
-    console.log('Secondary pages:', secondaryNavPages);
-    
-    if (insightsNavPages.some(path => currentPath.startsWith(path))) {
-      console.log('Returning insights navigation');
+    if (consoleSettingsNavPages.some(path => currentPath.startsWith(path))) {
+      return 'consoleSettings';
+    } else if (insightsNavPages.some(path => currentPath.startsWith(path))) {
       return 'insights';
     } else if (settingsNavPages.some(path => currentPath.startsWith(path))) {
-      console.log('Returning settings navigation');
       return 'settings';
     } else if (secondaryNavPages.some(path => currentPath.startsWith(path))) {
-      console.log('Returning secondary navigation');
       return 'secondary';
     }
-    console.log('Returning primary navigation (default)');
-    return 'primary'; // default fallback
+    return 'primary';
   };
 
   const navigationType = getNavigationType();
@@ -1390,6 +1395,22 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
     { label: 'Alert Manager', path: '/alert-manager', isActive: location.pathname === '/alert-manager' },
     { label: 'Event Log', path: '/event-log', isActive: location.pathname === '/event-log' },
     { label: 'Data Integration', path: '/data-integration', isActive: location.pathname === '/data-integration' },
+  ];
+
+  // Console Settings navigation structure (Integrations, Notifications, Learning Resources)
+  const consoleSettingsNavItems = [
+    { label: 'Integrations', path: '/integrations', isActive: location.pathname === '/integrations' },
+    { 
+      label: 'Notifications', 
+      path: '/notifications', 
+      isActive: location.pathname.startsWith('/notifications'),
+      isExpandable: true,
+      subItems: [
+        { label: 'Configure Events', path: '/notifications/configure-events', isActive: location.pathname === '/notifications/configure-events' },
+        { label: 'Event Log', path: '/notifications/event-log', isActive: location.pathname === '/notifications/event-log' },
+      ]
+    },
+    { label: 'Learning Resources', path: '/learning-resources', isActive: location.pathname === '/learning-resources' },
   ];
 
   // Secondary navigation structure (IAM bundle)
@@ -1453,6 +1474,32 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
               </NavLink>
             </NavItem>
           ))
+        ) : navigationType === 'consoleSettings' ? (
+          // Show Console Settings navigation
+          consoleSettingsNavItems.map((item, idx) => (
+            item.isExpandable ? (
+              <NavExpandable
+                key={`console-settings-expandable-${idx}`}
+                id={`console-settings-expandable-${idx}`}
+                title={item.label}
+                isActive={item.isActive}
+              >
+                {item.subItems?.map((subItem, subIdx) => (
+                  <NavItem key={`console-settings-sub-${idx}-${subIdx}`} id={`console-settings-sub-${idx}-${subIdx}`} isActive={subItem.isActive}>
+                    <NavLink to={subItem.path}>
+                      {subItem.label}
+                    </NavLink>
+                  </NavItem>
+                ))}
+              </NavExpandable>
+            ) : (
+              <NavItem key={`console-settings-${idx}`} id={`console-settings-${idx}`} isActive={item.isActive}>
+                <NavLink to={item.path}>
+                  {item.label}
+                </NavLink>
+              </NavItem>
+            )
+          ))
         ) : navigationType === 'primary' ? (
           // Show primary navigation
           primaryNavRoutes.map((route, idx) => 
@@ -1500,6 +1547,11 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
         {navigationType === 'settings' && (
           <div style={{ padding: '16px', borderBottom: '1px solid #d2d2d2', marginBottom: '16px' }}>
             <Title headingLevel="h2" size="lg">Settings</Title>
+          </div>
+        )}
+        {navigationType === 'consoleSettings' && (
+          <div style={{ padding: '16px', borderBottom: '1px solid #d2d2d2', marginBottom: '16px' }}>
+            <Title headingLevel="h2" size="lg">Console Settings</Title>
           </div>
         )}
         {Navigation}
@@ -1670,13 +1722,26 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
         sidebar={sidebarOpen && !isPageWithoutNav && Sidebar}
         skipToContent={PageSkipToContent}
       >
-        {/* Notification Drawer (outer, right-side) */}
-        <Drawer isExpanded={isNotificationDrawerOpen} isInline position="right">
-          <DrawerContent panelContent={notificationDrawerContent}>
-            {/* Help Drawer (inner, left-side) */}
-            <Drawer isExpanded={isDrawerExpanded} isInline>
-              <DrawerContent panelContent={drawerContent}>
-                {children}
+        {/* Setup Guide Drawer (outermost, right-side) */}
+        <Drawer isExpanded={isSetupGuideVisible} isInline position="right">
+          <DrawerContent panelContent={
+            isSetupGuideVisible ? (
+              <SetupGuide
+                key="setup-guide-active"
+                isOpen={isSetupGuideVisible}
+                onClose={hideSetupGuide}
+              />
+            ) : <DrawerPanelContent><span /></DrawerPanelContent>
+          }>
+            {/* Notification Drawer (right-side) */}
+            <Drawer isExpanded={isNotificationDrawerOpen} isInline position="right">
+              <DrawerContent panelContent={notificationDrawerContent}>
+                {/* Help Drawer (inner, left-side) */}
+                <Drawer isExpanded={isDrawerExpanded} isInline>
+                  <DrawerContent panelContent={drawerContent}>
+                    {children}
+                  </DrawerContent>
+                </Drawer>
               </DrawerContent>
             </Drawer>
           </DrawerContent>
@@ -3198,11 +3263,7 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
         onClose={hideAskRedHat}
       />
       
-      {/* Setup Guide Overlay */}
-      <SetupGuide 
-        isOpen={isSetupGuideVisible} 
-        onClose={hideSetupGuide}
-      />
+      {/* Setup Guide is rendered inside the Drawer framework above */}
 
       {/* Help Panel - removed, pages handle their own inline Help panels */}
 

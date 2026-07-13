@@ -18,7 +18,7 @@ const Intro: React.FunctionComponent = () => (
         Prototype intro
       </Title>
       <p style={{ marginTop: '1rem', maxWidth: '60ch' }}>
-        This prototype contains links to two different user experiences:
+        This prototype contains links to three different user experiences:
       </p>
     </div>
 
@@ -27,11 +27,16 @@ const Intro: React.FunctionComponent = () => (
         <Card style={{ marginBottom: '1rem' }}>
           <CardHeader>
             <CardTitle>
-              <Link to="/dashboard2">Experience 1</Link>
+              <Link to="/dashboard">Experience 1</Link>
             </CardTitle>
           </CardHeader>
           <CardBody>
-            <p>Enhanced RBAC is available and the user can opt in. Click Learn More to see simple interactions.</p>
+            <p>
+              User wants to see RHEL systems with critical vulnerabilities and clicks the suggested prompt button.
+            </p>
+            <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+              <em>Demonstrates:</em> navigating the user to an existing table, filtered by the attributes RHEL systems + CVEs critical.
+            </p>
           </CardBody>
         </Card>
       </ListItem>
@@ -44,13 +49,28 @@ const Intro: React.FunctionComponent = () => (
           </CardHeader>
           <CardBody>
             <p>
-              What if the dashboard presented a text input box where users can ask questions that generate UIs or navigate to a filtered page?
+              User types &quot;Show me RHEL systems and OpenShift clusters that I have access to.&quot;
             </p>
-            <p style={{ marginTop: '1rem', marginBottom: '0.5rem' }}>Interaction options:</p>
-            <ul style={{ marginTop: 0, paddingLeft: '1.25rem' }}>
-              <li>click either button or</li>
-              <li>type &quot;Show me RHEL systems and OpenShift clusters I have access to&quot;</li>
-            </ul>
+            <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+              <em>Demonstrates:</em> HCC generating a page on the fly (that does not exist as a standard page) including two different types of systems for which the user has roles (permissions).
+            </p>
+          </CardBody>
+        </Card>
+      </ListItem>
+      <ListItem>
+        <Card style={{ marginBottom: '1rem' }}>
+          <CardHeader>
+            <CardTitle>
+              <Link to="/dashboard">Experience 3</Link>
+            </CardTitle>
+          </CardHeader>
+          <CardBody>
+            <p>
+              User clicks the suggested prompt button &quot;What else do I need to set up on HCC?&quot;
+            </p>
+            <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+              <em>Demonstrates:</em> HCC generating a list of uncompleted set up tasks in the right panel that then offers in context navigation links to complete them.
+            </p>
           </CardBody>
         </Card>
       </ListItem>

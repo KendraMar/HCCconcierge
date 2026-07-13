@@ -15,6 +15,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAskRedHat } from '@app/AskRedHat';
 import { useHelpPanel } from '@app/Help/HelpPanelProvider';
+import { useSetupGuide } from '@app/SetupGuide';
 
 interface TellUsWhatYoudLikeToDoCardProps {
   onClose?: () => void;
@@ -34,6 +35,7 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
   const navigate = useNavigate();
   const { checkForTriggerPhrase: contextCheckForTriggerPhrase } = useAskRedHat();
   const { openHelpPanel } = useHelpPanel();
+  const { showSetupGuide } = useSetupGuide();
   
   // Use prop if provided, otherwise use context
   const checkForTriggerPhrase = propCheckForTriggerPhrase || contextCheckForTriggerPhrase;
@@ -158,8 +160,8 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
         if (onClose) onClose();
         return;
       } else if (userInput.includes('what else do i need to set up on hybrid cloud console')) {
-        console.log('Opening Help panel with Interact tab');
-        openHelpPanel(0); // Open Help panel with Interact tab (tab 0)
+        console.log('Opening SetupGuide panel');
+        showSetupGuide();
         if (onClose) onClose();
         return;
       } else if (userInput.includes('access control') || userInput.includes('user access')) {
@@ -263,8 +265,6 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
               }}
               onClick={() => {
                 setInputValue('What else do I need to set up on Hybrid Cloud Console');
-                // Also open the Help panel with Interact tab
-                openHelpPanel(0);
               }}
             >
               What else do I need to set up on Hybrid Cloud Console
