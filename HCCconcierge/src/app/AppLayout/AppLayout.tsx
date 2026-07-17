@@ -134,7 +134,7 @@ interface MenuItem {
 const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => {
   const { isGlobalSearchOpen, closeGlobalSearch, openGlobalSearch } = useGlobalSearch();
   const { isVisible: isAskRedHatVisible, showAskRedHat, hideAskRedHat } = useAskRedHat();
-  const { isVisible: isSetupGuideVisible, hideSetupGuide } = useSetupGuide();
+  const { isVisible: isSetupGuideVisible, hideSetupGuide, highlightSendButton: setupGuideHighlightSend } = useSetupGuide();
   const { isOpen: isHelpPanelOpen, openHelpPanel, closeHelpPanel, toggleHelpPanel } = useHelpPanel();
   
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
@@ -1730,6 +1730,7 @@ const AppLayoutContent: React.FunctionComponent<IAppLayout> = ({ children }) => 
                 key="setup-guide-active"
                 isOpen={isSetupGuideVisible}
                 onClose={hideSetupGuide}
+                highlightSendButton={setupGuideHighlightSend}
               />
             ) : <DrawerPanelContent><span /></DrawerPanelContent>
           }>

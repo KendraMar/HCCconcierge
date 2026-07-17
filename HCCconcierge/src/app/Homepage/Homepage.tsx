@@ -44,7 +44,7 @@ import {
   ServerIcon,
   ShieldAltIcon,
 } from '@patternfly/react-icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SetupGuide } from '@app/SetupGuide/SetupGuide';
 import { TellUsWhatYoudLikeToDoCard } from '@app/components/TellUsWhatYoudLikeToDoCard';
 import { Help } from '@app/Help';
@@ -53,8 +53,13 @@ import { useHelpPanel } from '@app/Help/HelpPanelProvider';
 
 const Homepage: React.FunctionComponent = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isExperience2 = searchParams.get('exp') === '2';
+  const isExperience3 = searchParams.get('exp') === '3';
+  const isFromCustomView = searchParams.get('hasCustomView') === 'true';
   const { showAskRedHat } = useAskRedHat();
   const [showSetupGuide, setShowSetupGuide] = React.useState(false);
+  const [setupGuideHighlightSend, setSetupGuideHighlightSend] = React.useState(false);
   const [isCustomViewsDropdownOpen, setIsCustomViewsDropdownOpen] = React.useState(false);
   const { isOpen: isHelpPanelOpen, activeTabKey, closeHelpPanel, setActiveTabKey } = useHelpPanel();
 
@@ -495,9 +500,14 @@ const Homepage: React.FunctionComponent = () => {
                 }}
               >
               <TellUsWhatYoudLikeToDoCard 
-                showArrow={true} 
+                showArrow={false}
                 onShowSetupGuide={() => setShowSetupGuide(true)}
                 hasCustomView={hasCustomView}
+                autoTypeText={isExperience2 ? 'Show me RHEL systems and OpenShift clusters that I have access to.' : undefined}
+                highlightRhelButton={!isExperience2 && !isExperience3 && !isFromCustomView}
+                highlightSetupButton={isExperience3 && !isFromCustomView}
+                highlightCustomViewsButton={isFromCustomView}
+                onSetupGuideSubmit={isExperience3 ? () => setSetupGuideHighlightSend(true) : undefined}
               />
               <div className="lightspeed-card-container">
                 <Card isFullHeight className="subscriptions-extra-wide">
@@ -1185,7 +1195,8 @@ const Homepage: React.FunctionComponent = () => {
       {/* Setup Guide Overlay */}
       <SetupGuide 
         isOpen={showSetupGuide} 
-        onClose={() => setShowSetupGuide(false)} 
+        onClose={() => { setShowSetupGuide(false); setSetupGuideHighlightSend(false); }}
+        highlightSendButton={setupGuideHighlightSend}
       />
     </Help>
   );

@@ -24,9 +24,10 @@ interface SetupGuideProps {
   isOpen: boolean;
   onClose: () => void;
   showCloudHelpByDefault?: boolean;
+  highlightSendButton?: boolean;
 }
 
-const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose, showCloudHelpByDefault = false }) => {
+const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose, showCloudHelpByDefault = false, highlightSendButton = false }) => {
   const [searchValue, setSearchValue] = React.useState('');
   const [showCloudHelp, setShowCloudHelp] = React.useState(showCloudHelpByDefault);
   const [isTyping, setIsTyping] = React.useState(false);
@@ -226,49 +227,73 @@ const SetupGuide: React.FunctionComponent<SetupGuideProps> = ({ isOpen, onClose,
                 <FlexItem>
                   <Content style={{ fontSize: '14px', color: '#000' }}>
                     1. Navigate to the{' '}
-                    <Button 
-                      variant="link" 
-                      isInline 
-                      style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
-                      onClick={() => {
-                        setHasClickedIntegrations(true);
-                        navigate('/integrations');
-                      }}
-                    >
-                      Integrations page
-                    </Button>{' '}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      {!hasClickedIntegrations && (
+                        <span style={{
+                          display: 'inline-block',
+                          width: 0, height: 0,
+                          borderTop: '6px solid transparent',
+                          borderBottom: '6px solid transparent',
+                          borderLeft: '10px solid hotpink',
+                          flexShrink: 0,
+                          verticalAlign: 'middle',
+                        }} />
+                      )}
+                      <Button 
+                        variant="link" 
+                        isInline 
+                        style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
+                        onClick={() => setHasClickedIntegrations(true)}
+                      >
+                        Integrations page
+                      </Button>
+                    </span>{' '}
                     and click Add integrations.
                   </Content>
-                </FlexItem>
-                {hasClickedIntegrations && (
-                  <FlexItem>
-                    <Content style={{ fontSize: '14px', color: '#000' }}>
-                      2. Navigate to{' '}
-                      <Button
-                        variant="link"
-                        isInline
-                        style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
-                        onClick={() => navigate('/notifications')}
-                      >
-                        Notification Preferences
-                      </Button>
-                      .
-                    </Content>
-                  </FlexItem>
-                )}
-                <FlexItem>
-                  <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: '8px 0 0', fontSize: '14px' }}>
-                    Comment: HCC is smart enough to know when a user has completed a step? Or does it just show the outline of the main flow to complete the entire task?
-                  </p>
                 </FlexItem>
               </Flex>
             </CardBody>
           </Card>
         )}
 
+        {showCloudHelp && hasClickedIntegrations && (
+          <div style={{ marginTop: '16px' }}>
+            <p style={{ color: 'hotpink', fontWeight: 'bold', fontSize: '16px', margin: '0 0 6px' }}>END</p>
+            <p style={{ color: '#ff69b4', fontWeight: 'bold', fontSize: '13px', margin: '0 0 10px', maxWidth: '90ch' }}>
+              Comment: this page exists in HCC today. When the user clicked the navigation link in the steps in the panel, it navigated her to the existing integrations page.
+            </p>
+            <p style={{ margin: 0, fontSize: '14px' }}>
+              <span aria-hidden="true">&larr;</span>{' '}
+              <Button
+                variant="link"
+                isInline
+                style={{ padding: 0, fontSize: '14px', color: '#0066cc' }}
+                onClick={() => { onClose(); navigate('/intro'); }}
+              >
+                Back to prototype intro page
+              </Button>
+            </p>
+          </div>
+        )}
+
         {/* AI Assistant Section — pinned to bottom */}
         <div style={{ marginTop: 'auto', paddingTop: '24px', borderTop: '1px solid #eee' }}>
-          <div style={{ position: 'relative' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {highlightSendButton && (
+              <span style={{
+                position: 'absolute',
+                right: '52px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                display: 'inline-block',
+                width: 0, height: 0,
+                borderTop: '7px solid transparent',
+                borderBottom: '7px solid transparent',
+                borderLeft: '12px solid hotpink',
+                flexShrink: 0,
+                zIndex: 1,
+              }} />
+            )}
             <TextInput
               type="text"
               placeholder=""

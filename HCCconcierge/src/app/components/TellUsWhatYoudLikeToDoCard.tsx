@@ -23,6 +23,11 @@ interface TellUsWhatYoudLikeToDoCardProps {
   onShowSetupGuide?: () => void;
   checkForTriggerPhrase?: (input: string) => boolean;
   hasCustomView?: boolean;
+  autoTypeText?: string;
+  highlightRhelButton?: boolean;
+  highlightSetupButton?: boolean;
+  highlightCustomViewsButton?: boolean;
+  onSetupGuideSubmit?: () => void;
 }
 
 const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDoCardProps> = ({ 
@@ -30,18 +35,48 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
   showArrow = true,
   onShowSetupGuide,
   checkForTriggerPhrase: propCheckForTriggerPhrase,
-  hasCustomView = false
+  hasCustomView = false,
+  autoTypeText,
+  highlightRhelButton = false,
+  highlightSetupButton = false,
+  highlightCustomViewsButton = false,
+  onSetupGuideSubmit,
 }) => {
   const navigate = useNavigate();
   const { checkForTriggerPhrase: contextCheckForTriggerPhrase } = useAskRedHat();
   const { openHelpPanel } = useHelpPanel();
-  const { showSetupGuide } = useSetupGuide();
+  const { showSetupGuide, setHighlightSendButton } = useSetupGuide();
   
   // Use prop if provided, otherwise use context
   const checkForTriggerPhrase = propCheckForTriggerPhrase || contextCheckForTriggerPhrase;
   const [isCustomViewsDropdownOpen, setIsCustomViewsDropdownOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState('');
   const [dropdownStyle, setDropdownStyle] = React.useState<React.CSSProperties>({});
+
+  const [typingComplete, setTypingComplete] = React.useState(false);
+  const [rhelButtonClicked, setRhelButtonClicked] = React.useState(false);
+  const [setupButtonClicked, setSetupButtonClicked] = React.useState(false);
+
+  // Typing animation when autoTypeText is provided
+  React.useEffect(() => {
+    if (!autoTypeText) return;
+    setInputValue('');
+    setTypingComplete(false);
+    let i = 0;
+    const delay = 800;
+    const speed = 45;
+    const timeout = window.setTimeout(() => {
+      const interval = window.setInterval(() => {
+        i++;
+        setInputValue(autoTypeText.slice(0, i));
+        if (i >= autoTypeText.length) {
+          clearInterval(interval);
+          setTypingComplete(true);
+        }
+      }, speed);
+    }, delay);
+    return () => clearTimeout(timeout);
+  }, [autoTypeText]);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const customViewsButtonRef = React.useRef<HTMLButtonElement>(null);
 
@@ -162,6 +197,11 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
       } else if (userInput.includes('what else do i need to set up on hybrid cloud console')) {
         console.log('Opening SetupGuide panel');
         showSetupGuide();
+        setSetupButtonClicked(false);
+        if (onSetupGuideSubmit) {
+          onSetupGuideSubmit();
+          setHighlightSendButton(true);
+        }
         if (onClose) onClose();
         return;
       } else if (userInput.includes('access control') || userInput.includes('user access')) {
@@ -207,25 +247,41 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
             }}
             style={{ width: '100%', paddingBottom: '60px', paddingRight: '40px' }}
           />
-          <button
-            style={{
-              position: 'absolute',
-              right: '8px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '8px',
-              borderRadius: '4px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            onClick={handleSubmit}
-          >
-            <PaperPlaneIcon style={{ color: '#0066cc', fontSize: '24px' }} />
-          </button>
+          <div style={{
+            position: 'absolute',
+            right: '8px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}>
+            {(typingComplete || rhelButtonClicked || setupButtonClicked) && (
+              <span style={{
+                display: 'inline-block',
+                width: 0, height: 0,
+                borderTop: '7px solid transparent',
+                borderBottom: '7px solid transparent',
+                borderLeft: '12px solid hotpink',
+                flexShrink: 0,
+              }} />
+            )}
+            <button
+              style={{
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px',
+                borderRadius: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onClick={handleSubmit}
+            >
+              <PaperPlaneIcon style={{ color: '#0066cc', fontSize: '24px' }} />
+            </button>
+          </div>
           <div style={{ 
             position: 'absolute', 
             bottom: '8px', 
@@ -235,43 +291,79 @@ const TellUsWhatYoudLikeToDoCard: React.FunctionComponent<TellUsWhatYoudLikeToDo
             gap: '8px', 
             flexWrap: 'wrap' 
           }}>
-            <button
-              style={{
-                background: 'white',
-                border: '1px solid #0066cc',
-                color: '#0066cc',
-                padding: '4px 8px',
-                borderRadius: '4px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                fontFamily: 'inherit'
-              }}
-              onClick={() => {
-                setInputValue('Show RHEL systems with critical vulnerabilities');
-              }}
-            >
-              Show RHEL systems with critical vulnerabilities
-            </button>
-            <button
-              style={{
-                background: 'white',
-                border: '1px solid #0066cc',
-                color: '#0066cc',
-                padding: '4px 8px',
-                borderRadius: '4px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                fontFamily: 'inherit'
-              }}
-              onClick={() => {
-                setInputValue('What else do I need to set up on Hybrid Cloud Console');
-              }}
-            >
-              What else do I need to set up on Hybrid Cloud Console
-            </button>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              {highlightRhelButton && !rhelButtonClicked && (
+                <span style={{
+                  display: 'inline-block',
+                  width: 0, height: 0,
+                  borderTop: '7px solid transparent',
+                  borderBottom: '7px solid transparent',
+                  borderLeft: '12px solid hotpink',
+                  flexShrink: 0,
+                }} />
+              )}
+              <button
+                style={{
+                  background: 'white',
+                  border: '1px solid #0066cc',
+                  color: '#0066cc',
+                  padding: '4px 8px',
+                  borderRadius: '4px',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                }}
+                onClick={() => {
+                  setInputValue('Show RHEL systems with critical vulnerabilities');
+                  setRhelButtonClicked(true);
+                }}
+              >
+                Show RHEL systems with critical vulnerabilities
+              </button>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              {highlightSetupButton && !setupButtonClicked && (
+                <span style={{
+                  display: 'inline-block',
+                  width: 0, height: 0,
+                  borderTop: '7px solid transparent',
+                  borderBottom: '7px solid transparent',
+                  borderLeft: '12px solid hotpink',
+                  flexShrink: 0,
+                }} />
+              )}
+              <button
+                style={{
+                  background: 'white',
+                  border: '1px solid #0066cc',
+                  color: '#0066cc',
+                  padding: '4px 8px',
+                  borderRadius: '4px',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                }}
+                onClick={() => {
+                  setInputValue('What else do I need to set up on Hybrid Cloud Console');
+                  setSetupButtonClicked(true);
+                }}
+              >
+                What else do I need to set up on Hybrid Cloud Console
+              </button>
+            </span>
             {/* My custom views button - Only show if user has saved a custom view */}
             {hasCustomView && (
-              <div style={{ display: 'inline-block' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                {highlightCustomViewsButton && (
+                  <span style={{
+                    display: 'inline-block',
+                    width: 0, height: 0,
+                    borderTop: '7px solid transparent',
+                    borderBottom: '7px solid transparent',
+                    borderLeft: '12px solid hotpink',
+                    flexShrink: 0,
+                  }} />
+                )}
                 <button
                   ref={customViewsButtonRef}
                   data-custom-views-button="true"

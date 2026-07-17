@@ -92,7 +92,8 @@ const Integrations: React.FunctionComponent = () => {
       </PageSection>
 
       <PageSection variant="default" padding={{ default: 'padding' }} style={{ paddingTop: '8px', paddingBottom: 0 }}>
-        <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: 0, maxWidth: '90ch' }}>
+        <p style={{ color: 'hotpink', fontWeight: 'bold', fontSize: '16px', margin: '0 0 4px' }}>END</p>
+        <p style={{ color: '#ff69b4', fontWeight: 'bold', margin: '0 0 8px', maxWidth: '90ch' }}>
           Comment: this page exists in HCC today. When the user clicked the navigation link in the steps in the panel, it navigated her to the existing integrations page.
         </p>
         <p style={{ margin: '0.5rem 0 0' }}>

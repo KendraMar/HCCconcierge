@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Button,
   PageSection,
   Title,
   List,
@@ -11,22 +10,10 @@ import {
   CardTitle,
   CardHeader,
 } from '@patternfly/react-core';
-import { CopyIcon } from '@patternfly/react-icons';
 
 const EXPERIENCE_2_PROMPT = 'Show me RHEL systems and OpenShift clusters that I have access to.';
 
 const Intro: React.FunctionComponent = () => {
-  const [copied, setCopied] = React.useState(false);
-
-  const copyExperience2Prompt = async () => {
-    try {
-      await navigator.clipboard.writeText(EXPERIENCE_2_PROMPT);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error('Failed to copy prompt text', error);
-    }
-  };
 
   return (
     <PageSection>
@@ -34,8 +21,18 @@ const Intro: React.FunctionComponent = () => {
         <Title headingLevel="h1" size="2xl">
           Prototype intro
         </Title>
-        <p style={{ marginTop: '1rem', maxWidth: '60ch' }}>
-          This prototype contains links to three different user experiences:
+        <p style={{ marginTop: '1rem', maxWidth: '70ch' }}>
+          This prototype contains links to four different user experiences. Click the element with the{' '}
+          <span style={{
+            display: 'inline-block',
+            width: 0, height: 0,
+            borderTop: '7px solid transparent',
+            borderBottom: '7px solid transparent',
+            borderLeft: '12px solid hotpink',
+            verticalAlign: 'middle',
+            margin: '0 4px',
+          }} />{' '}
+          next to it on each page.
         </p>
       </div>
 
@@ -61,20 +58,12 @@ const Intro: React.FunctionComponent = () => {
           <Card style={{ marginBottom: '1rem' }}>
             <CardHeader>
               <CardTitle>
-                <Link to="/dashboard">Experience 2</Link>
+                <Link to="/dashboard?exp=2">Experience 2</Link>
               </CardTitle>
             </CardHeader>
             <CardBody>
               <p style={{ marginBottom: 0 }}>
-                User types &quot;{EXPERIENCE_2_PROMPT}&quot;{' '}
-                <Button
-                  variant="plain"
-                  aria-label={copied ? 'Prompt copied' : 'Copy prompt to clipboard'}
-                  onClick={copyExperience2Prompt}
-                  style={{ padding: '2px', verticalAlign: 'middle' }}
-                >
-                  <CopyIcon />
-                </Button>
+                User types &quot;{EXPERIENCE_2_PROMPT}&quot;
               </p>
               <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
                 <em>Demonstrates:</em> HCC generating a page on the fly (that does not exist as a standard page) including two different types of systems for which the user has roles (permissions).
@@ -86,7 +75,7 @@ const Intro: React.FunctionComponent = () => {
           <Card style={{ marginBottom: '1rem' }}>
             <CardHeader>
               <CardTitle>
-                <Link to="/dashboard">Experience 3</Link>
+                <Link to="/dashboard?exp=3">Experience 3</Link>
               </CardTitle>
             </CardHeader>
             <CardBody>
@@ -95,6 +84,23 @@ const Intro: React.FunctionComponent = () => {
               </p>
               <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
                 <em>Demonstrates:</em> HCC generating a list of uncompleted set up tasks in the right panel that then offers in context navigation links to complete them.
+              </p>
+            </CardBody>
+          </Card>
+        </ListItem>
+        <ListItem>
+          <Card style={{ marginBottom: '1rem' }}>
+            <CardHeader>
+              <CardTitle>
+                <Link to="/clusters">Experience 4</Link>
+              </CardTitle>
+            </CardHeader>
+            <CardBody>
+              <p>
+                User invokes the Virtual Assistant from the Change Workspace modal on the Clusters page.
+              </p>
+              <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+                <em>Demonstrates:</em> the Virtual Assistant surfacing workspace access impact (users losing and gaining access) inline alongside the Change Workspace dialog.
               </p>
             </CardBody>
           </Card>

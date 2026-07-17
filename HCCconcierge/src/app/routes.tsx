@@ -33,6 +33,7 @@ import { Workspaces } from '@app/Workspaces/Workspaces';
 import { RedHatAccessRequests } from '@app/RedHatAccessRequests/RedHatAccessRequests';
 import { GeneralSettings } from '@app/Settings/General/GeneralSettings';
 import { ProfileSettings } from '@app/Settings/Profile/ProfileSettings';
+import { Clusters } from '@app/Clusters/Clusters';
 import { NotFound } from '@app/NotFound/NotFound';
 
 export interface IAppRoute {
@@ -267,6 +268,12 @@ const routes: AppRouteConfig[] = [
     exact: true,
     path: '/red-hat-access-requests',
     title: 'Red Hat Access Requests | Red Hat Hybrid Cloud Console',
+  },
+  {
+    element: <Clusters />,
+    exact: true,
+    path: '/clusters',
+    title: 'Clusters | Red Hat Hybrid Cloud Console',
   },
 ];
 

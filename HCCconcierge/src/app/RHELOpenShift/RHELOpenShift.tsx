@@ -141,17 +141,27 @@ const RHELOpenShift: React.FunctionComponent = () => {
               />
             }
           >
-            <Button 
-              variant="link" 
-              isInline 
-              onClick={() => {
-                setShowToast(false);
-                navigate('/dashboard?hasCustomView=true');
-              }}
-              style={{ padding: 0, fontSize: 'inherit', textDecoration: 'underline' }}
-            >
-              Where can I access my custom views?
-            </Button>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{
+                display: 'inline-block',
+                width: 0, height: 0,
+                borderTop: '7px solid transparent',
+                borderBottom: '7px solid transparent',
+                borderLeft: '12px solid hotpink',
+                flexShrink: 0,
+              }} />
+              <Button 
+                variant="link" 
+                isInline 
+                onClick={() => {
+                  setShowToast(false);
+                  navigate('/dashboard?hasCustomView=true');
+                }}
+                style={{ padding: 0, fontSize: 'inherit', textDecoration: 'underline' }}
+              >
+                Where can I access my custom views?
+              </Button>
+            </span>
           </Alert>
         </div>
       )}
@@ -272,7 +282,15 @@ const RHELOpenShift: React.FunctionComponent = () => {
             </div>
           </FlexItem>
           <FlexItem>
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{
+                display: 'inline-block',
+                width: 0, height: 0,
+                borderTop: '7px solid transparent',
+                borderBottom: '7px solid transparent',
+                borderLeft: '12px solid hotpink',
+                flexShrink: 0,
+              }} />
               <Button variant="primary" onClick={() => {
                 // Simulate saving the custom view
                 console.log('Saving custom view with both RHEL systems and OpenShift clusters tables');

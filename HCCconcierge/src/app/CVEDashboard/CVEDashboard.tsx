@@ -118,6 +118,17 @@ const CVEDashboard: React.FunctionComponent = () => {
 
   return (
     <>
+      <div style={{
+        textAlign: 'center',
+        padding: '12px',
+        fontSize: '28px',
+        fontWeight: 700,
+        color: 'hotpink',
+        letterSpacing: '0.15em',
+        borderBottom: '2px solid hotpink',
+      }}>
+        END
+      </div>
       <PageSection hasBodyWrapper={false}>
         <Breadcrumb>
           <BreadcrumbItem>
